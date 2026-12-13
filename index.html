@@ -1,0 +1,1709 @@
+<!DOCTYPE HTML>
+<html>
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gauss-Jacobi Calculator By John Ely</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+    <style>
+      :root {
+        --bg-color: #ffffff;
+        --text-primary: #1f2d2e;
+        --text-secondary: #3f5f62;
+        --text-muted: #5f7f82;
+        --navbar-bg-color: #85CED1;
+        --card-bg: #eaf7f8;
+        --head-bg: #d3eff0;
+        --theme-btn-bg: #ffffff;
+        --border: #bfe3e5;
+        --border-strong: #6fb3b7;
+        --accent: #1f7f85;
+        --accent-2: #17666b;
+        --accent-hover: #17666b;
+        --accent-soft: rgba(31, 127, 133, 0.25);
+        --on-accent: #ffffff;
+      }
+
+      [data-theme="dark"] {
+        --bg-color: #1b2a2b;
+        --text-primary: #eef8f8;
+        --text-secondary: #c3dfe0;
+        --text-muted: #a9c9cb;
+        --navbar-bg-color: #2b4d4f;
+        --card-bg: #243b3d;
+        --head-bg: #2f4f52;
+        --theme-btn-bg: #3a5d5f;
+        --border: #4a7275;
+        --border-strong: #6a9a9d;
+        --accent: #85CED1;
+        --accent-2: #4aa5aa;
+        --accent-hover: #6fbfc3;
+        --accent-soft: rgba(133, 206, 209, 0.25);
+        --on-accent: #10282a;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        margin: 0;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: 60px;
+        background-color: var(--navbar-bg-color);
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        margin-top: auto;
+        height: 50px;
+        background-color: var(--navbar-bg-color);
+        border-top: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        user-select: none;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        user-select: none;
+      }
+
+      .theme-toggle-button {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background-color: var(--theme-btn-bg);
+        color: var(--text-primary);
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        gap: 8px;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: var(--on-accent);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 0.9rem;
+      }
+
+      .content-wrapper {
+        display: flex;
+        gap: 20px;
+        padding: 20px;
+        align-items: flex-start;
+      }
+
+      @media (max-width: 900px) {
+        .content-wrapper {
+          flex-direction: column;
+        }
+        .sidebar {
+          position: static !important;
+          width: 100%;
+          flex: none !important;
+        }
+        .main-content {
+          width: 100%;
+        }
+      }
+
+      .main-content {
+        flex: 1;
+        max-width: none;
+        min-width: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        position: sticky;
+        top: 84px;
+        flex: 0 0 32%;
+        max-width: 440px;
+        box-sizing: border-box;
+      }
+
+      /* Cards */
+      .card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .card-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        margin: 0;
+      }
+
+      /* Sidebar Form Controls */
+      .settings-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      label {
+        font-weight: 600;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+
+      input[type="number"],
+      select {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 8px 8px;
+        background-color: var(--theme-btn-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      select {
+        cursor: pointer;
+      }
+
+      input[type="number"]:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      /* Button Classes */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background-color: var(--theme-btn-bg);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.15s ease, transform 0.1s ease, opacity 0.2s ease;
+      }
+
+      .btn:hover:not(:disabled) {
+        border-color: var(--text-secondary);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .btn:focus-visible {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        width: 100%;
+        margin-top: 14px;
+        padding: 10px 16px;
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background-color: var(--theme-btn-bg);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-color);
+        border-color: var(--accent);
+      }
+
+      .btn-xs {
+        padding: 5px 10px;
+        font-size: 0.76rem;
+        border-radius: 6px;
+      }
+
+      .btn-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Matrix Grid in Sidebar */
+      .matrix-wrapper {
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .matrix-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+        min-width: max-content;
+      }
+
+      .matrix-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .matrix-row input[type="number"] {
+        width: 64px;
+        padding: 7px 4px;
+      }
+
+      .var-label {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        user-select: none;
+      }
+
+      .equals-sign {
+        font-weight: 700;
+        margin: 0 3px;
+        color: var(--accent);
+        user-select: none;
+      }
+
+      .helper-footer {
+        margin-top: 4px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      /* Output table */
+      .status {
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        margin-bottom: 14px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--theme-btn-bg);
+      }
+      .status.success { border-color: #16a34a; background-color: rgba(22, 163, 74, 0.15); }
+      .status.warning { border-color: #d97706; background-color: rgba(217, 119, 6, 0.15); }
+      .status.error   { border-color: #dc2626; background-color: rgba(220, 38, 38, 0.15); }
+
+      .table-wrapper {
+        background-color: var(--theme-btn-bg);
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      table.results {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        font-variant-numeric: tabular-nums;
+      }
+      table.results th,
+      table.results td {
+        padding: 8px 12px;
+        text-align: right;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border);
+      }
+      table.results th {
+        position: sticky;
+        top: 0;
+        background-color: var(--head-bg);
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      table.results th:first-child,
+      table.results td:first-child { text-align: center; }
+      table.results th.group-start,
+      table.results td.group-start { border-left: 1px solid var(--border-strong); }
+      table.results thead th { text-align: center; }
+      table.results tbody tr:last-child td { border-bottom: none; }
+      table.results tbody tr:nth-child(even) { background-color: rgba(133, 206, 209, 0.18); }
+      table.results tr.final-row td { font-weight: 700; background-color: var(--accent-soft); }
+
+      .solution-line {
+        margin-top: 14px;
+        font-size: 0.9rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.7;
+      }
+
+      /* Graph Visualization Styles */
+      .graph-container {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        background-color: var(--theme-btn-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      canvas#systemGraph {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+
+      canvas#systemGraph.grabbable {
+        cursor: grab;
+      }
+      canvas#systemGraph.grabbable:active {
+        cursor: grabbing;
+      }
+
+      .graph-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 12px;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+      }
+
+      .legend-swatch {
+        width: 14px;
+        height: 4px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .graph-hint {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 8px;
+      }
+
+      .graph-tooltip {
+        position: absolute;
+        pointer-events: none;
+        background: var(--card-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        display: none;
+        z-index: 5;
+        white-space: nowrap;
+      }
+    </style>
+
+  </head>
+
+  <body>
+
+    <nav class="navbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="material-icons">calculate</i>
+        </div>
+        <span>Gauss-Jacobi Calculator By John Ely</span>
+      </div>
+
+      <div class="options">
+        <div class="theme-toggle">
+          <button id="theme-toggle-button" class="theme-toggle-button"><i class="material-icons">light_mode</i> Light</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="content-wrapper">
+      <aside class="sidebar">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Parameters</h2>
+            <button id="generateBtn" class="btn btn-secondary btn-xs" type="button">Apply Size</button>
+          </div>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="matrixSize">Variables (<i>n</i>)</label>
+              <input type="number" id="matrixSize" value="2" min="2" max="10">
+            </div>
+            <div class="field">
+              <label for="tolerance">Tolerance (&varepsilon;)</label>
+              <input type="number" id="tolerance" value="0.0001" step="0.0001" min="0">
+            </div>
+            <div class="field">
+              <label for="maxIter">Max Iterations</label>
+              <input type="number" id="maxIter" value="50" min="1" max="500">
+            </div>
+            <div class="field">
+              <label for="decimalPlaces">Decimals</label>
+              <select id="decimalPlaces">
+                <option value="0">0 decimals</option>
+                <option value="1">1 decimal</option>
+                <option value="2">2 decimals</option>
+                <option value="3">3 decimals</option>
+                <option value="4">4 decimals</option>
+                <option value="5">5 decimals</option>
+                <option value="6" selected>6 decimals</option>
+                <option value="7">7 decimals</option>
+                <option value="8">8 decimals</option>
+                <option value="10">10 decimals</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Linear System (<i>Ax = b</i>)</h2>
+            <div class="btn-group">
+              <button id="sampleBtn" class="btn btn-secondary btn-xs" type="button">Sample</button>
+              <button id="clearBtn" class="btn btn-secondary btn-xs" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="matrix-wrapper">
+            <div id="matrixContainer"></div>
+          </div>
+
+          <button id="solveBtn" class="btn btn-primary" type="button">Solve System</button>
+        </section>
+
+        <div class="helper-footer">
+          <span>Navigate cells with <strong>Arrow keys</strong> or <strong>Enter</strong>.</span>
+          <span>Ensure <strong>diagonal dominance</strong> for guaranteed convergence.</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <!-- Visual Graph Card -->
+        <div class="card" id="graphCard">
+          <div class="card-header">
+            <h2 class="card-title" id="graphTitle">Visual Graph &amp; Intersection</h2>
+            <div class="btn-group">
+              <button id="togglePathBtn" class="btn btn-secondary btn-xs" type="button" title="Show/Hide Iteration Steps">Path: On</button>
+              <button id="resetViewBtn" class="btn btn-secondary btn-xs" type="button">Reset View</button>
+            </div>
+          </div>
+          <div class="graph-container" id="graphContainer">
+            <canvas id="systemGraph"></canvas>
+            <div id="graphTooltip" class="graph-tooltip"></div>
+          </div>
+          <div class="graph-legend" id="graphLegend"></div>
+          <div class="graph-hint" id="graphHint">
+            Enter coefficients or click <strong>Sample</strong> &rarr; <strong>Solve System</strong> to plot the equations and see where they meet.
+          </div>
+        </div>
+
+        <!-- Iteration Output Card -->
+        <div class="card">
+          <div class="output-card">
+            <div class="card-header">
+              <h2 class="card-title">Iteration Table</h2>
+            </div>
+            <div id="output">
+              <div class="status">Enter your system and press <strong>Solve System</strong> to see the iterations.</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <span>&copy; 2026 John Ely Balbero. All rights reserved.</span>
+    </footer>
+
+    <script>
+      // Theme Toggle Logic
+      const themeToggleButton = document.getElementById('theme-toggle-button');
+      const currentTheme = localStorage.getItem('theme') || 'light';
+
+      if (currentTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeToggleButton.innerHTML = '<i class="material-icons">dark_mode</i> Dark';
+      }
+
+      themeToggleButton.addEventListener('click', () => {
+        const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        themeToggleButton.innerHTML = newTheme === 'dark' ? '<i class="material-icons">dark_mode</i> Dark' : '<i class="material-icons">light_mode</i> Light';
+        drawGraph();
+      });
+
+      // Matrix Generation Logic
+      const matrixSizeInput = document.getElementById('matrixSize');
+      const matrixContainer = document.getElementById('matrixContainer');
+      const generateBtn = document.getElementById('generateBtn');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      function generateMatrix() {
+        let n = parseInt(matrixSizeInput.value, 10);
+        if (isNaN(n) || n < 2) n = 2;
+        if (n > 10) n = 10;
+        matrixSizeInput.value = n;
+
+        matrixContainer.innerHTML = '';
+
+        for (let i = 0; i < n; i++) {
+          const row = document.createElement('div');
+          row.className = 'matrix-row';
+
+          for (let j = 0; j < n; j++) {
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.step = 'any';
+            input.placeholder = '0';
+            input.dataset.row = i;
+            input.dataset.col = j;
+            input.setAttribute('aria-label', `Row ${i + 1} variable x${j + 1}`);
+            row.appendChild(input);
+
+            const label = document.createElement('span');
+            label.className = 'var-label';
+            label.innerHTML = j < n - 1 ? `x<sub>${j + 1}</sub> +` : `x<sub>${j + 1}</sub>`;
+            row.appendChild(label);
+          }
+
+          const equals = document.createElement('span');
+          equals.className = 'equals-sign';
+          equals.textContent = '=';
+          row.appendChild(equals);
+
+          const bInput = document.createElement('input');
+          bInput.type = 'number';
+          bInput.step = 'any';
+          bInput.placeholder = '0';
+          bInput.dataset.row = i;
+          bInput.dataset.col = n;
+          bInput.setAttribute('aria-label', `Row ${i + 1} constant b${i + 1}`);
+          row.appendChild(bInput);
+
+          matrixContainer.appendChild(row);
+        }
+      }
+
+      matrixContainer.addEventListener('keydown', (e) => {
+        const target = e.target;
+        if (target.tagName !== 'INPUT') return;
+
+        const r = parseInt(target.dataset.row, 10);
+        const c = parseInt(target.dataset.col, 10);
+        const n = parseInt(matrixSizeInput.value, 10);
+
+        let nextR = r;
+        let nextC = c;
+
+        if (e.key === 'ArrowRight') {
+          nextC = c + 1;
+        } else if (e.key === 'ArrowLeft') {
+          nextC = c - 1;
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          nextR = r + 1;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          nextR = r - 1;
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (c < n) {
+            nextC = c + 1;
+          } else {
+            nextC = 0;
+            nextR = r + 1;
+          }
+        } else {
+          return;
+        }
+
+        const nextInput = matrixContainer.querySelector(
+          `input[data-row="${nextR}"][data-col="${nextC}"]`
+        );
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.select();
+        }
+      });
+
+      // Live preview update when typing equations for n=2
+      matrixContainer.addEventListener('input', () => {
+        const sys = readSystem();
+        if (sys.n === 2) {
+          graphState.A = sys.A;
+          graphState.b = sys.b;
+          graphState.n = 2;
+          graphState.rows = [];
+          graphState.solution = computeExact2x2(sys.A, sys.b);
+          graphState.converged = false;
+          autoFit2D();
+          drawGraph();
+        }
+      });
+
+      function loadSample() {
+        const n = parseInt(matrixSizeInput.value, 10);
+        generateMatrix();
+
+        if (n === 2) {
+          // 4x1 + 1x2 = 9  and  1x1 + 3x2 = 7  -> intersects cleanly at (2, 1)
+          const sampleA = [
+            [4, 1],
+            [1, 3]
+          ];
+          const sampleB = [9, 7];
+          for (let i = 0; i < 2; i++) {
+            for (let j = 0; j < 2; j++) {
+              matrixContainer.querySelector(`input[data-row="${i}"][data-col="${j}"]`).value = sampleA[i][j];
+            }
+            matrixContainer.querySelector(`input[data-row="${i}"][data-col="2"]`).value = sampleB[i];
+          }
+          solveSystem();
+          return;
+        }
+
+        if (n === 3) {
+          const sampleA = [
+            [10, -1, 2],
+            [-1, 11, -1],
+            [2, -1, 10]
+          ];
+          const sampleB = [6, 25, -11];
+
+          for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+              matrixContainer.querySelector(`input[data-row="${i}"][data-col="${j}"]`).value = sampleA[i][j];
+            }
+            matrixContainer.querySelector(`input[data-row="${i}"][data-col="3"]`).value = sampleB[i];
+          }
+          solveSystem();
+          return;
+        }
+
+        for (let i = 0; i < n; i++) {
+          let offDiagSum = 0;
+          for (let j = 0; j < n; j++) {
+            if (i !== j) {
+              const val = ((i + j) % 3) - 1;
+              matrixContainer.querySelector(`input[data-row="${i}"][data-col="${j}"]`).value = val;
+              offDiagSum += Math.abs(val);
+            }
+          }
+          const diagVal = offDiagSum + 4;
+          matrixContainer.querySelector(`input[data-row="${i}"][data-col="${i}"]`).value = diagVal;
+          matrixContainer.querySelector(`input[data-row="${i}"][data-col="${n}"]`).value = diagVal + i + 1;
+        }
+        solveSystem();
+      }
+
+      function clearMatrix() {
+        const inputs = matrixContainer.querySelectorAll('input');
+        inputs.forEach((input) => (input.value = ''));
+        resetOutput();
+      }
+
+      generateBtn.addEventListener('click', () => {
+        generateMatrix();
+        resetOutput();
+      });
+      sampleBtn.addEventListener('click', loadSample);
+      clearBtn.addEventListener('click', clearMatrix);
+
+      generateMatrix();
+
+      // Gauss-Jacobi Solver Logic
+      const solveBtn = document.getElementById('solveBtn');
+      const outputEl = document.getElementById('output');
+
+      function gaussJacobi(A, b, tol, maxIter) {
+        const n = b.length;
+        let x = new Array(n).fill(0);
+        const rows = [{ k: 0, x: x.slice(), errs: null, err: null }];
+        let converged = false;
+        let diverged = false;
+
+        for (let k = 1; k <= maxIter; k++) {
+          const xNew = new Array(n);
+          for (let i = 0; i < n; i++) {
+            let sum = 0;
+            for (let j = 0; j < n; j++) {
+              if (j !== i) sum += A[i][j] * x[j];
+            }
+            xNew[i] = (b[i] - sum) / A[i][i];
+          }
+
+          const errs = xNew.map((v, i) => Math.abs(v - x[i]));
+          const err = Math.max(...errs);
+
+          rows.push({ k, x: xNew.slice(), errs, err });
+          x = xNew;
+
+          if (!xNew.every(Number.isFinite)) { diverged = true; break; }
+          if (err < tol) { converged = true; break; }
+        }
+
+        return { rows, converged, diverged, solution: x };
+      }
+
+      function readSystem() {
+        const n = parseInt(matrixSizeInput.value, 10);
+        const A = [];
+        const b = [];
+        for (let i = 0; i < n; i++) {
+          A.push([]);
+          for (let j = 0; j < n; j++) {
+            const v = parseFloat(matrixContainer.querySelector(`input[data-row="${i}"][data-col="${j}"]`).value);
+            A[i].push(isNaN(v) ? 0 : v);
+          }
+          const bv = parseFloat(matrixContainer.querySelector(`input[data-row="${i}"][data-col="${n}"]`).value);
+          b.push(isNaN(bv) ? 0 : bv);
+        }
+        return { n, A, b };
+      }
+
+      function isDiagonallyDominant(A) {
+        return A.every((row, i) =>
+          Math.abs(row[i]) > row.reduce((s, v, j) => (j === i ? s : s + Math.abs(v)), 0)
+        );
+      }
+
+      function showStatus(message, type) {
+        outputEl.innerHTML = `<div class="status ${type}">${message}</div>`;
+      }
+
+      function renderResults(n, result, decimals, tol, maxIter, dominant) {
+        const fmt = (v) => v.toFixed(decimals);
+
+        let html = '';
+
+        if (result.diverged) {
+          html += `<div class="status error">The values blew up (diverged) after ${result.rows.length - 1} iteration(s). This system does not converge with Gauss-Jacobi.</div>`;
+        } else if (result.converged) {
+          html += `<div class="status success">Converged in <strong>${result.rows.length - 1}</strong> iteration(s) with tolerance ${tol}.</div>`;
+        } else {
+          html += `<div class="status warning">Did not reach tolerance ${tol} within ${maxIter} iterations. Showing the last estimate.</div>`;
+        }
+
+        if (!dominant) {
+          html += `<div class="status warning">The matrix is not strictly diagonally dominant, so convergence is not guaranteed.</div>`;
+        }
+
+        html += '<div class="table-wrapper"><table class="results"><thead>';
+        html += `<tr><th rowspan="2">k</th><th colspan="${n}" class="group-start">Values</th>`;
+        html += `<th colspan="${n}" class="group-start">Error</th>`;
+        html += '</tr><tr>';
+        for (let j = 0; j < n; j++) html += `<th${j === 0 ? ' class="group-start"' : ''}>x<sub>${j + 1}</sub></th>`;
+        for (let j = 0; j < n; j++) html += `<th${j === 0 ? ' class="group-start"' : ''}>&epsilon;<sub>${j + 1}</sub></th>`;
+        html += '</tr></thead><tbody>';
+
+        const lastIndex = result.rows.length - 1;
+        result.rows.forEach((row, idx) => {
+          const isFinal = idx === lastIndex && result.converged;
+          html += `<tr${isFinal ? ' class="final-row"' : ''}><td>${row.k}</td>`;
+          const cell = (v, cls = '') =>
+            `<td${cls ? ` class="${cls}"` : ''}>${v === null ? '&mdash;' : (Number.isFinite(v) ? fmt(v) : '&infin;')}</td>`;
+
+          row.x.forEach((v, j) => { html += cell(v, j === 0 ? 'group-start' : ''); });
+          for (let j = 0; j < n; j++) {
+            html += cell(row.errs === null ? null : row.errs[j], j === 0 ? 'group-start' : '');
+          }
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+
+        if (!result.diverged) {
+          html += '<div class="solution-line"><strong>Solution:</strong><br>';
+          html += result.solution
+            .map((v, i) => `x<sub>${i + 1}</sub> = ${fmt(v)}`)
+            .join('<br>');
+          html += '</div>';
+        }
+
+        outputEl.innerHTML = html;
+      }
+
+      // ==========================================
+      // VISUAL GRAPH ENGINE (2D Lines, 3D Planes, n-D Convergence)
+      // ==========================================
+      const canvas = document.getElementById('systemGraph');
+      const ctx = canvas.getContext('2d');
+      const graphTooltip = document.getElementById('graphTooltip');
+      const graphLegend = document.getElementById('graphLegend');
+      const graphHint = document.getElementById('graphHint');
+      const graphTitle = document.getElementById('graphTitle');
+      const togglePathBtn = document.getElementById('togglePathBtn');
+      const resetViewBtn = document.getElementById('resetViewBtn');
+
+      const LINE_COLORS = [
+        '#0284c7', // Equation 1 (Sky Blue)
+        '#e11d48', // Equation 2 (Rose Red)
+        '#16a34a', // Equation 3 (Emerald Green)
+        '#d97706', // Amber
+        '#7c3aed', // Violet
+        '#0d9488', // Teal
+        '#db2777', // Pink
+        '#4f46e5', // Indigo
+        '#65a30d', // Lime
+        '#ea580c'  // Orange
+      ];
+
+      const graphState = {
+        n: 2,
+        A: null,
+        b: null,
+        rows: [],
+        solution: null,
+        converged: false,
+        diverged: false,
+        decimals: 4,
+        showPath: true,
+        // 2D Viewport
+        cx: 0,
+        cy: 0,
+        scale: 45, // pixels per unit
+        // 3D Camera Angles
+        rotX: 0.48,
+        rotY: -0.68,
+        zoom3D: 1.0,
+        // Interaction
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        hoverPt: null
+      };
+
+      function computeExact2x2(A, b) {
+        if (!A || A.length < 2) return null;
+        const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+        if (Math.abs(det) < 1e-12) return null;
+        const x1 = (b[0] * A[1][1] - b[1] * A[0][1]) / det;
+        const x2 = (A[0][0] * b[1] - A[1][0] * b[0]) / det;
+        return Number.isFinite(x1) && Number.isFinite(x2) ? [x1, x2] : null;
+      }
+
+      function autoFit2D() {
+        const pts = [[0, 0]];
+        if (graphState.solution && graphState.solution.every(Number.isFinite)) {
+          pts.push([graphState.solution[0], graphState.solution[1]]);
+        }
+        if (graphState.rows && graphState.rows.length > 0 && !graphState.diverged) {
+          graphState.rows.forEach(r => {
+            if (r.x.length >= 2 && Number.isFinite(r.x[0]) && Number.isFinite(r.x[1])) {
+              pts.push([r.x[0], r.x[1]]);
+            }
+          });
+        }
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        pts.forEach(([px, py]) => {
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        });
+
+        const spanX = Math.max(maxX - minX, 4);
+        const spanY = Math.max(maxY - minY, 4);
+        graphState.cx = (minX + maxX) / 2;
+        graphState.cy = (minY + maxY) / 2;
+
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width || 600;
+        const h = rect.height || 400;
+        graphState.scale = Math.min((w * 0.65) / spanX, (h * 0.65) / spanY);
+        graphState.scale = Math.max(8, Math.min(graphState.scale, 120));
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawGraph();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      togglePathBtn.addEventListener('click', () => {
+        graphState.showPath = !graphState.showPath;
+        togglePathBtn.textContent = graphState.showPath ? 'Path: On' : 'Path: Off';
+        drawGraph();
+      });
+
+      resetViewBtn.addEventListener('click', () => {
+        if (graphState.n === 2) {
+          autoFit2D();
+        } else if (graphState.n === 3) {
+          graphState.rotX = 0.48;
+          graphState.rotY = -0.68;
+          graphState.zoom3D = 1.0;
+        }
+        drawGraph();
+      });
+
+      // Mouse Pan / Rotate / Zoom / Hover
+      canvas.addEventListener('mousedown', (e) => {
+        graphState.dragging = true;
+        graphState.dragStartX = e.clientX;
+        graphState.dragStartY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => {
+        graphState.dragging = false;
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        if (graphState.dragging) {
+          const dx = e.clientX - graphState.dragStartX;
+          const dy = e.clientY - graphState.dragStartY;
+          graphState.dragStartX = e.clientX;
+          graphState.dragStartY = e.clientY;
+
+          if (graphState.n === 2) {
+            graphState.cx -= dx / graphState.scale;
+            graphState.cy += dy / graphState.scale;
+            drawGraph();
+          } else if (graphState.n === 3) {
+            graphState.rotY += dx * 0.01;
+            graphState.rotX += dy * 0.01;
+            drawGraph();
+          }
+          return;
+        }
+
+        handleHover(mx, my);
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        if (graphState.n !== 2 && graphState.n !== 3) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        if (graphState.n === 2) {
+          graphState.scale = Math.max(4, Math.min(400, graphState.scale * factor));
+        } else if (graphState.n === 3) {
+          graphState.zoom3D = Math.max(0.4, Math.min(2.5, graphState.zoom3D * factor));
+        }
+        drawGraph();
+      }, { passive: false });
+
+      canvas.addEventListener('mouseleave', () => {
+        graphTooltip.style.display = 'none';
+      });
+
+      function getThemeColors() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+          isDark,
+          grid: isDark ? 'rgba(133, 206, 209, 0.12)' : 'rgba(31, 127, 133, 0.12)',
+          axis: isDark ? 'rgba(238, 248, 248, 0.45)' : 'rgba(31, 45, 46, 0.45)',
+          text: isDark ? '#c3dfe0' : '#3f5f62',
+          path: isDark ? '#fbbf24' : '#d97706',
+          meetFill: '#16a34a',
+          meetRing: isDark ? '#eef8f8' : '#ffffff'
+        };
+      }
+
+      function handleHover(mx, my) {
+        const w = canvas.getBoundingClientRect().width;
+        const h = canvas.getBoundingClientRect().height;
+        const dec = Math.min(graphState.decimals, 6);
+
+        if (graphState.n === 2 && graphState.A) {
+          const toScreenX = (x) => w / 2 + (x - graphState.cx) * graphState.scale;
+          const toScreenY = (y) => h / 2 - (y - graphState.cy) * graphState.scale;
+
+          // Check intersection point
+          const meet = graphState.solution || computeExact2x2(graphState.A, graphState.b);
+          if (meet && Number.isFinite(meet[0]) && Number.isFinite(meet[1])) {
+            const sx = toScreenX(meet[0]);
+            const sy = toScreenY(meet[1]);
+            if (Math.hypot(mx - sx, my - sy) < 14) {
+              graphTooltip.style.display = 'block';
+              graphTooltip.style.left = `${Math.min(mx + 12, w - 180)}px`;
+              graphTooltip.style.top = `${Math.max(my - 36, 8)}px`;
+              graphTooltip.innerHTML = `<strong>Intersection Point</strong><br>(x₁, x₂) = (${meet[0].toFixed(dec)}, ${meet[1].toFixed(dec)})`;
+              return;
+            }
+          }
+
+          // Check iteration nodes
+          if (graphState.showPath && graphState.rows.length > 0 && !graphState.diverged) {
+            for (let i = 0; i < graphState.rows.length; i++) {
+              const r = graphState.rows[i];
+              const sx = toScreenX(r.x[0]);
+              const sy = toScreenY(r.x[1]);
+              if (Math.hypot(mx - sx, my - sy) < 10) {
+                graphTooltip.style.display = 'block';
+                graphTooltip.style.left = `${Math.min(mx + 12, w - 180)}px`;
+                graphTooltip.style.top = `${Math.max(my - 36, 8)}px`;
+                graphTooltip.innerHTML = `<strong>Iteration k = ${r.k}</strong><br>(${r.x[0].toFixed(dec)}, ${r.x[1].toFixed(dec)})`;
+                return;
+              }
+            }
+          }
+        } else if (graphState.n >= 4 && graphState.rows.length > 1 && !graphState.diverged) {
+          const padL = 54, padR = 24, padT = 24, padB = 36;
+          const plotW = w - padL - padR;
+          const maxK = graphState.rows.length - 1;
+          if (mx >= padL && mx <= w - padR && my >= padT && my <= h - padB && maxK > 0) {
+            const k = Math.round(((mx - padL) / plotW) * maxK);
+            const row = graphState.rows[Math.max(0, Math.min(maxK, k))];
+            if (row) {
+              graphTooltip.style.display = 'block';
+              graphTooltip.style.left = `${Math.min(mx + 12, w - 170)}px`;
+              graphTooltip.style.top = `${Math.max(my - 40, 8)}px`;
+              const vals = row.x.slice(0, 4).map((v, idx) => `x<sub>${idx + 1}</sub>=${v.toFixed(3)}`).join(', ');
+              graphTooltip.innerHTML = `<strong>k = ${row.k}</strong><br>${vals}${row.x.length > 4 ? '…' : ''}`;
+              return;
+            }
+          }
+        }
+
+        graphTooltip.style.display = 'none';
+      }
+
+      function drawGraph() {
+        const w = canvas.getBoundingClientRect().width;
+        const h = canvas.getBoundingClientRect().height;
+        if (!w || !h) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (!graphState.A || !graphState.b) {
+          drawEmptyState(w, h);
+          return;
+        }
+
+        if (graphState.n === 2) {
+          canvas.className = 'grabbable';
+          graphTitle.textContent = '2D System Graph — Lines & Intersection';
+          togglePathBtn.style.display = 'inline-flex';
+          resetViewBtn.style.display = 'inline-flex';
+          draw2DSystem(w, h);
+        } else if (graphState.n === 3) {
+          canvas.className = 'grabbable';
+          graphTitle.textContent = '3D System Graph — Intersecting Planes & Trajectory';
+          togglePathBtn.style.display = 'inline-flex';
+          resetViewBtn.style.display = 'inline-flex';
+          draw3DSystem(w, h);
+        } else {
+          canvas.className = '';
+          graphTitle.textContent = `Convergence Graph (${graphState.n} Variables)`;
+          togglePathBtn.style.display = 'none';
+          resetViewBtn.style.display = 'none';
+          drawConvergenceChart(w, h);
+        }
+      }
+
+      function drawEmptyState(w, h) {
+        const colors = getThemeColors();
+        ctx.strokeStyle = colors.grid;
+        ctx.lineWidth = 1;
+        const step = 32;
+        for (let x = (w / 2) % step; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = (h / 2) % step; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.fillStyle = colors.text;
+        ctx.font = '500 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Click "Sample" or enter equations and press "Solve System" to visualize.', w / 2, h / 2);
+        graphLegend.innerHTML = '';
+      }
+
+      // 1. 2D CARTESIAN PLOT (n = 2)
+      function draw2DSystem(w, h) {
+        const colors = getThemeColors();
+        const { A, b, cx, cy, scale } = graphState;
+
+        const toScreenX = (x) => w / 2 + (x - cx) * scale;
+        const toScreenY = (y) => h / 2 - (y - cy) * scale;
+        const toWorldX = (sx) => cx + (sx - w / 2) / scale;
+        const toWorldY = (sy) => cy - (sy - h / 2) / scale;
+
+        const xMin = toWorldX(0);
+        const xMax = toWorldX(w);
+        const yMin = toWorldY(h);
+        const yMax = toWorldY(0);
+
+        // Adaptive grid step
+        const rawStep = 65 / scale;
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / mag;
+        const step = norm < 1.5 ? mag : norm < 3.5 ? 2 * mag : norm < 7.5 ? 5 * mag : 10 * mag;
+
+        // Grid lines
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = colors.grid;
+        const startX = Math.floor(xMin / step) * step;
+        for (let gx = startX; gx <= xMax; gx += step) {
+          const sx = toScreenX(gx);
+          ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+        }
+        const startY = Math.floor(yMin / step) * step;
+        for (let gy = startY; gy <= yMax; gy += step) {
+          const sy = toScreenY(gy);
+          ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+        }
+
+        // Main Axes (x1, x2)
+        ctx.strokeStyle = colors.axis;
+        ctx.lineWidth = 1.5;
+        const originX = toScreenX(0);
+        const originY = toScreenY(0);
+        if (originY >= 0 && originY <= h) {
+          ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(w, originY); ctx.stroke();
+        }
+        if (originX >= 0 && originX <= w) {
+          ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, h); ctx.stroke();
+        }
+
+        // Axis Tick Labels
+        ctx.fillStyle = colors.text;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        for (let gx = startX; gx <= xMax; gx += step) {
+          if (Math.abs(gx) < step * 0.01) continue;
+          const sx = toScreenX(gx);
+          const labelY = Math.min(Math.max(originY + 14, 14), h - 6);
+          ctx.fillText(Number(gx.toFixed(4)), sx, labelY);
+        }
+        ctx.textAlign = 'right';
+        for (let gy = startY; gy <= yMax; gy += step) {
+          if (Math.abs(gy) < step * 0.01) continue;
+          const sy = toScreenY(gy);
+          const labelX = Math.min(Math.max(originX - 6, 32), w - 6);
+          ctx.fillText(Number(gy.toFixed(4)), labelX, sy + 4);
+        }
+
+        // Axis Names
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('x₁', w - 12, Math.min(Math.max(originY - 8, 16), h - 10));
+        ctx.fillText('x₂', Math.min(Math.max(originX + 18, 22), w - 10), 16);
+
+        // Plot Equation Lines: a0 * x1 + a1 * x2 = rhs
+        for (let i = 0; i < 2; i++) {
+          const a1 = A[i][0];
+          const a2 = A[i][1];
+          const rhs = b[i];
+          if (Math.abs(a1) < 1e-12 && Math.abs(a2) < 1e-12) continue;
+
+          ctx.strokeStyle = LINE_COLORS[i];
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+
+          if (Math.abs(a2) > Math.abs(a1) * 1e-4) {
+            const yLeft = (rhs - a1 * xMin) / a2;
+            const yRight = (rhs - a1 * xMax) / a2;
+            ctx.moveTo(toScreenX(xMin), toScreenY(yLeft));
+            ctx.lineTo(toScreenX(xMax), toScreenY(yRight));
+          } else {
+            const xConst = rhs / a1;
+            ctx.moveTo(toScreenX(xConst), 0);
+            ctx.lineTo(toScreenX(xConst), h);
+          }
+          ctx.stroke();
+        }
+
+        // Plot Gauss-Jacobi Iteration Path
+        if (graphState.showPath && graphState.rows.length > 1 && !graphState.diverged) {
+          ctx.strokeStyle = colors.path;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          graphState.rows.forEach((r, idx) => {
+            const sx = toScreenX(r.x[0]);
+            const sy = toScreenY(r.x[1]);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Draw step dots
+          graphState.rows.forEach((r, idx) => {
+            const sx = toScreenX(r.x[0]);
+            const sy = toScreenY(r.x[1]);
+            ctx.fillStyle = idx === 0 ? '#64748b' : colors.path;
+            ctx.beginPath();
+            ctx.arc(sx, sy, idx === 0 ? 4.5 : 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Plot Intersection Point (Where the lines meet)
+        const meet = graphState.solution || computeExact2x2(A, b);
+        const exactMeet = computeExact2x2(A, b);
+        const dec = Math.min(graphState.decimals, 6);
+
+        if (meet && Number.isFinite(meet[0]) && Number.isFinite(meet[1]) && !graphState.diverged) {
+          const sx = toScreenX(meet[0]);
+          const sy = toScreenY(meet[1]);
+
+          // Outer glow ring
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.22)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Center dot
+          ctx.fillStyle = colors.meetFill;
+          ctx.strokeStyle = colors.meetRing;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Coordinate callout tag
+          const tag = `(${meet[0].toFixed(dec)}, ${meet[1].toFixed(dec)})`;
+          ctx.font = 'bold 12px Inter, sans-serif';
+          const tagW = ctx.measureText(tag).width + 14;
+          const tagX = Math.min(Math.max(sx + 12, 8), w - tagW - 8);
+          const tagY = Math.max(sy - 14, 24);
+
+          ctx.fillStyle = colors.isDark ? 'rgba(27, 42, 43, 0.9)' : 'rgba(255, 255, 255, 0.92)';
+          ctx.strokeStyle = colors.meetFill;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(tagX, tagY - 15, tagW, 22, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = colors.isDark ? '#4ade80' : '#15803d';
+          ctx.textAlign = 'left';
+          ctx.fillText(tag, tagX + 7, tagY);
+        }
+
+        // Update Legend & Hint
+        const eq1Text = `${A[0][0]}x₁ + ${A[0][1]}x₂ = ${b[0]}`;
+        const eq2Text = `${A[1][0]}x₁ + ${A[1][1]}x₂ = ${b[1]}`;
+        let legendHtml = `
+          <span class="legend-item"><span class="legend-swatch" style="background:${LINE_COLORS[0]}"></span>Eq 1: ${eq1Text}</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${LINE_COLORS[1]}"></span>Eq 2: ${eq2Text}</span>
+        `;
+        if (graphState.showPath && graphState.rows.length > 1) {
+          legendHtml += `<span class="legend-item"><span class="legend-swatch" style="background:${colors.path}"></span>Gauss-Jacobi Path (k=0 → ${graphState.rows.length - 1})</span>`;
+        }
+        if (exactMeet) {
+          legendHtml += `<span class="legend-item"><span class="legend-dot" style="background:${colors.meetFill}"></span>Intersection: (${exactMeet[0].toFixed(dec)}, ${exactMeet[1].toFixed(dec)})</span>`;
+        } else {
+          legendHtml += `<span class="legend-item" style="color:#dc2626;">Lines are parallel or coincident (no unique intersection)</span>`;
+        }
+        graphLegend.innerHTML = legendHtml;
+        graphHint.textContent = 'Drag to pan • Scroll to zoom • Hover over the green intersection dot or yellow iteration points for exact coordinates.';
+      }
+
+      // 2. 3D PROJECTION (n = 3)
+      function draw3DSystem(w, h) {
+        const colors = getThemeColors();
+        const { A, b, rotX, rotY, zoom3D, rows, solution, diverged } = graphState;
+        const dec = Math.min(graphState.decimals, 5);
+
+        // Center projection around the solution or origin
+        const center = (solution && solution.every(Number.isFinite) && !diverged) ? solution : [0, 0, 0];
+
+        // Estimate bounding scale from solution & trajectory
+        let maxDist = 2.5;
+        if (!diverged) {
+          rows.forEach(r => {
+            const d = Math.hypot(r.x[0] - center[0], r.x[1] - center[1], r.x[2] - center[2]);
+            if (Number.isFinite(d) && d > maxDist) maxDist = d;
+          });
+        }
+        const scale = (Math.min(w, h) * 0.28 * zoom3D) / maxDist;
+
+        function project(pt) {
+          const x = pt[0] - center[0];
+          const y = pt[1] - center[1];
+          const z = pt[2] - center[2];
+
+          // Rotate around Y then X
+          const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+          const x1 = x * cosY - z * sinY;
+          const z1 = x * sinY + z * cosY;
+
+          const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = y * sinX + z1 * cosX;
+
+          return {
+            sx: w / 2 + x1 * scale,
+            sy: h / 2 - y2 * scale,
+            depth: z2
+          };
+        }
+
+        // Draw 3D coordinate axes centered at the intersection/center
+        const axisLen = maxDist * 1.15;
+        const axes = [
+          { dir: [axisLen, 0, 0], label: 'x₁' },
+          { dir: [0, axisLen, 0], label: 'x₂' },
+          { dir: [0, 0, axisLen], label: 'x₃' }
+        ];
+
+        ctx.strokeStyle = colors.axis;
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.lineWidth = 1.3;
+
+        axes.forEach(ax => {
+          const pNeg = project([center[0] - ax.dir[0], center[1] - ax.dir[1], center[2] - ax.dir[2]]);
+          const pPos = project([center[0] + ax.dir[0], center[1] + ax.dir[1], center[2] + ax.dir[2]]);
+          ctx.beginPath();
+          ctx.moveTo(pNeg.sx, pNeg.sy);
+          ctx.lineTo(pPos.sx, pPos.sy);
+          ctx.stroke();
+          ctx.fillText(ax.label, pPos.sx + 6, pPos.sy + 4);
+        });
+
+        // Draw translucent plane patches around the solution point for each of the 3 equations
+        if (solution && solution.every(Number.isFinite) && !diverged) {
+          const patchR = maxDist * 0.72;
+          for (let i = 0; i < 3; i++) {
+            const normal = [A[i][0], A[i][1], A[i][2]];
+            const nLen = Math.hypot(...normal);
+            if (nLen < 1e-10) continue;
+            const nUnit = normal.map(v => v / nLen);
+
+            // Orthonormal basis (u, v) on the plane
+            const ref = Math.abs(nUnit[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+            const u = [
+              nUnit[1] * ref[2] - nUnit[2] * ref[1],
+              nUnit[2] * ref[0] - nUnit[0] * ref[2],
+              nUnit[0] * ref[1] - nUnit[1] * ref[0]
+            ];
+            const uLen = Math.hypot(...u);
+            u[0] /= uLen; u[1] /= uLen; u[2] /= uLen;
+
+            const v = [
+              nUnit[1] * u[2] - nUnit[2] * u[1],
+              nUnit[2] * u[0] - nUnit[0] * u[2],
+              nUnit[0] * u[1] - nUnit[1] * u[0]
+            ];
+
+            const corners = [
+              [-1, -1], [1, -1], [1, 1], [-1, 1]
+            ].map(([su, sv]) => project([
+              solution[0] + (su * u[0] + sv * v[0]) * patchR,
+              solution[1] + (su * u[1] + sv * v[1]) * patchR,
+              solution[2] + (su * u[2] + sv * v[2]) * patchR
+            ]));
+
+            ctx.fillStyle = LINE_COLORS[i] + '26'; // translucent fill
+            ctx.strokeStyle = LINE_COLORS[i] + 'aa';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            corners.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.sx, c.sy) : ctx.lineTo(c.sx, c.sy));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Draw 3D Gauss-Jacobi Trajectory
+        if (graphState.showPath && rows.length > 1 && !diverged) {
+          ctx.strokeStyle = colors.path;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          rows.forEach((r, idx) => {
+            const p = project(r.x);
+            if (idx === 0) ctx.moveTo(p.sx, p.sy);
+            else ctx.lineTo(p.sx, p.sy);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          rows.forEach((r, idx) => {
+            const p = project(r.x);
+            ctx.fillStyle = idx === 0 ? '#64748b' : colors.path;
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, idx === 0 ? 4.5 : 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Draw 3D Meeting Point
+        if (solution && solution.every(Number.isFinite) && !diverged) {
+          const pMeet = project(solution);
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.25)';
+          ctx.beginPath();
+          ctx.arc(pMeet.sx, pMeet.sy, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = colors.meetFill;
+          ctx.strokeStyle = colors.meetRing;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(pMeet.sx, pMeet.sy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const tag = `(${solution[0].toFixed(dec)}, ${solution[1].toFixed(dec)}, ${solution[2].toFixed(dec)})`;
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillStyle = colors.isDark ? '#4ade80' : '#15803d';
+          ctx.fillText(tag, pMeet.sx + 12, pMeet.sy - 8);
+        }
+
+        graphLegend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch" style="background:${LINE_COLORS[0]}"></span>Plane 1</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${LINE_COLORS[1]}"></span>Plane 2</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${LINE_COLORS[2]}"></span>Plane 3</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${colors.path}"></span>3D Iteration Path</span>
+          <span class="legend-item"><span class="legend-dot" style="background:${colors.meetFill}"></span>Intersection Point</span>
+        `;
+        graphHint.textContent = 'Drag to rotate the 3D planes in space • Scroll to zoom • All three planes meet at the green point.';
+      }
+
+      // 3. CONVERGENCE PLOT (n >= 4)
+      function drawConvergenceChart(w, h) {
+        const colors = getThemeColors();
+        const { n, rows, diverged } = graphState;
+
+        if (rows.length < 2 || diverged) {
+          drawEmptyState(w, h);
+          return;
+        }
+
+        const padL = 54, padR = 24, padT = 24, padB = 36;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxK = rows.length - 1;
+
+        let minY = Infinity, maxY = -Infinity;
+        rows.forEach(r => {
+          r.x.forEach(v => {
+            if (v < minY) minY = v;
+            if (v > maxY) maxY = v;
+          });
+        });
+        if (Math.abs(maxY - minY) < 1e-9) { minY -= 1; maxY += 1; }
+        const margin = (maxY - minY) * 0.12;
+        minY -= margin;
+        maxY += margin;
+
+        const toX = (k) => padL + (k / maxK) * plotW;
+        const toY = (v) => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+        // Grid & Axes
+        ctx.strokeStyle = colors.grid;
+        ctx.fillStyle = colors.text;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 5; i++) {
+          const val = minY + (i / 5) * (maxY - minY);
+          const y = toY(val);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.fillText(val.toFixed(2), padL - 8, y + 4);
+        }
+
+        ctx.strokeStyle = colors.axis;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, h - padB);
+        ctx.lineTo(w - padR, h - padB);
+        ctx.stroke();
+
+        // Plot each variable curve
+        let legendHtml = '';
+        for (let j = 0; j < n; j++) {
+          const color = LINE_COLORS[j % LINE_COLORS.length];
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          rows.forEach((r, idx) => {
+            const x = toX(r.k);
+            const y = toY(r.x[j]);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          // Final point dot
+          const lastVal = rows[rows.length - 1].x[j];
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(toX(maxK), toY(lastVal), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          legendHtml += `<span class="legend-item"><span class="legend-swatch" style="background:${color}"></span>x<sub>${j + 1}</sub> &rarr; ${lastVal.toFixed(3)}</span>`;
+        }
+
+        ctx.fillStyle = colors.text;
+        ctx.textAlign = 'center';
+        ctx.fillText(`Iterations (k = 0 to ${maxK})`, padL + plotW / 2, h - 10);
+
+        graphLegend.innerHTML = legendHtml;
+        graphHint.textContent = `Systems with n = ${n} cannot be drawn in 2D/3D space; this chart shows each variable settling at its final solution value.`;
+      }
+
+      function solveSystem() {
+        const { n, A, b } = readSystem();
+
+        const tol = parseFloat(document.getElementById('tolerance').value);
+        const maxIter = parseInt(document.getElementById('maxIter').value, 10);
+        const decimals = parseInt(document.getElementById('decimalPlaces').value, 10);
+
+        if (isNaN(tol) || tol <= 0) {
+          showStatus('Tolerance must be a number greater than 0.', 'error');
+          return;
+        }
+        if (isNaN(maxIter) || maxIter < 1) {
+          showStatus('Max iterations must be at least 1.', 'error');
+          return;
+        }
+
+        for (let i = 0; i < n; i++) {
+          if (A[i][i] === 0) {
+            showStatus(`The diagonal entry in row ${i + 1} is 0. Rearrange the equations so every diagonal entry is non-zero.`, 'error');
+            return;
+          }
+        }
+
+        const result = gaussJacobi(A, b, tol, maxIter);
+        renderResults(n, result, decimals, tol, maxIter, isDiagonallyDominant(A));
+
+        // Update Graph State & Render
+        graphState.n = n;
+        graphState.A = A;
+        graphState.b = b;
+        graphState.rows = result.rows;
+        graphState.solution = result.solution;
+        graphState.converged = result.converged;
+        graphState.diverged = result.diverged;
+        graphState.decimals = decimals;
+
+        if (n === 2) autoFit2D();
+        drawGraph();
+      }
+
+      function resetOutput() {
+        outputEl.innerHTML = '<div class="status">Enter your system and press <strong>Solve System</strong> to see the iterations.</div>';
+        graphState.A = null;
+        graphState.b = null;
+        graphState.rows = [];
+        graphState.solution = null;
+        drawGraph();
+      }
+
+      solveBtn.addEventListener('click', solveSystem);
+
+      // Initialize canvas & load a default 2-variable sample so the graph is immediately visible
+      resizeCanvas();
+      loadSample();
+    </script>
+
+  </body>
+
+</html>

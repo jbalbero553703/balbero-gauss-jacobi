@@ -10,7 +10,7 @@ A browser-based solver for linear systems that shows every step of the Gauss-Jac
  
 [![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-open%20the%20calculator-1f7f85?style=for-the-badge)](https://jbalbero553703.github.io/balbero-gauss-jacobi/)
  
-![HTML5](https://img.shields.io/badge/HTML5-85CED1?style=flat-square&logo=html5&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-85CED1?style=flat-square&logo=html5&logoColor=white) 
 ![CSS3](https://img.shields.io/badge/CSS3-85CED1?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-85CED1?style=flat-square&logo=javascript&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-1f7f85?style=flat-square)

@@ -8,13 +8,13 @@ A browser-based solver for linear systems that shows every step of the Gauss-Jac
  
 <br>
  
-[![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-open%20the%20calculator-1f7f85?style=for-the-badge)](https://YOUR-USERNAME.github.io/gauss-jacobi-calculator/)
+[![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-open%20the%20calculator-1f7f85?style=for-the-badge)](https://jbalbero553703.github.io/balbero-gauss-jacobi/)
  
 ![HTML5](https://img.shields.io/badge/HTML5-85CED1?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-85CED1?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-85CED1?style=flat-square&logo=javascript&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-1f7f85?style=flat-square)
-![Single file](https://img.shields.io/badge/single%20file-index.html-1f7f85?style=flat-square)
+![Structure](https://img.shields.io/badge/structure-HTML%20%2B%20CSS%20%2B%20JS-1f7f85?style=flat-square)
  
 <br>
  
@@ -69,7 +69,7 @@ It is meant for learning: type in a system, press **Solve System**, and see *why
 | **Keyboard friendly** | Move between cells with the arrow keys or Enter. |
 | **Sample and Clear** | Load a known-good example in one click, or wipe the grid. |
 | **Light and dark themes** | A teal-accented design that remembers your choice. |
-| **Zero dependencies** | One HTML file. The chart is hand-drawn SVG, with no charting library. |
+| **Zero dependencies** | Plain HTML, CSS and JavaScript with no frameworks and no build step. The chart is hand-drawn SVG, with no charting library. |
  
 <br>
  
@@ -189,12 +189,12 @@ The rows in between are all in the table, and you can watch the errors fall from
  
 There is nothing to install or build.
  
-1. Download `index.html` (or clone the repository).
-2. Open it in any modern browser.
+1. Clone the repository, or download it as a ZIP with **Code → Download ZIP** and extract it.
+2. Open `index.html` in any modern browser. Keep the CSS and JavaScript files in the same folder, since the page loads them.
  
 ```bash
-git clone https://github.com/YOUR-USERNAME/gauss-jacobi-calculator.git
-cd gauss-jacobi-calculator
+git clone https://github.com/jbalbero553703/balbero-gauss-jacobi.git
+cd balbero-gauss-jacobi
 # then open index.html in your browser
 ```
  
@@ -204,20 +204,26 @@ An internet connection is only needed to load the Inter font and the icon font f
  
 ## Built with
  
-- **HTML5** for the structure
-- **CSS3** with custom properties, which power the light and dark themes
-- **Vanilla JavaScript** for the solver, the table and the chart, with no frameworks or libraries
+- **HTML5** for the page structure
+- **CSS3** in its own stylesheet, with custom properties that power the light and dark themes
+- **Vanilla JavaScript** in its own script, for the solver, the table and the chart, with no frameworks or libraries
 - **Inline SVG**, drawn from scratch, for the error graph
 - **Google Fonts** for Inter and the Material Icons
  
 ### Project structure
  
+<!-- Adjust the file and folder names below so they match the repository exactly. -->
+ 
 ```
-gauss-jacobi-calculator/
-├── index.html      # the entire app: markup, styles and logic
+balbero-gauss-jacobi/
+├── index.html      # page markup
+├── style.css       # layout, theme colors, table and chart styling
+├── script.js       # input grid, Gauss-Jacobi solver, results table, error graph, theme toggle
 ├── README.md
 └── assets/         # screenshots used in this README
 ```
+ 
+Keeping the three layers apart means the look can be changed in `style.css` without touching the solver, and the solver in `script.js` is easy to find and read on its own.
  
 <br>
  

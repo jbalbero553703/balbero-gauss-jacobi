@@ -20,8 +20,8 @@
       
       <div class="brand">
         <div class="brand-icon">
-	  <i class="material-icons">calculate</i>
-	</div>
+	        <i class="material-icons">calculate</i>
+	      </div>
         <span>Gauss-Jacobi Calculator By John Ely</span>
       </div> 
 
@@ -101,6 +101,23 @@
             <div id="output">
               <div class="status">Enter your system and press <strong>Solve System</strong> to see the iterations.</div>
             </div>
+          </div>
+        </div>
+
+        <div class="card" id="systemCard">
+          <div class="card-header">
+            <h2 class="card-title">System Graph</h2>
+            <label class="log-toggle"><input type="checkbox" id="showPath" checked> Show iterations</label>
+          </div>
+          <div id="sysStatus" class="status">The system graph appears here after you press <strong>Solve System</strong>.</div>
+          <div id="sysBody" class="is-hidden">
+            <div id="sysAxes" class="axis-pickers is-hidden">
+              <div class="field"><label for="axisX">Horizontal axis</label><select id="axisX"></select></div>
+              <div class="field"><label for="axisY">Vertical axis</label><select id="axisY"></select></div>
+            </div>
+            <div class="graph-wrapper"><div id="sysChart"></div></div>
+            <div id="sysLegend" class="graph-legend"></div>
+            <div id="sysNote" class="sys-note"></div>
           </div>
         </div>
 
